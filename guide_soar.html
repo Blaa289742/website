@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MH-60M Black Hawk — 160th SOAR Crew Manual</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #060a0e;
+    --bg2:       #0a0f14;
+    --bg3:       #0d1318;
+    --surface:   #111820;
+    --surface2:  #161e27;
+    --border:    #1e2d3a;
+    --border2:   #253545;
+    --green:     #00ff88;
+    --green2:    #00cc6a;
+    --green3:    #009944;
+    --green-dim: #00ff8820;
+    --amber:     #f5a623;
+    --amber-dim: #f5a62320;
+    --red:       #ff3b3b;
+    --red-dim:   #ff3b3b20;
+    --cyan:      #00c8ff;
+    --cyan-dim:  #00c8ff18;
+    --text:      #c8d8e8;
+    --text2:     #7a99b0;
+    --text3:     #3d566a;
+    --accent:    #00ff88;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINE OVERLAY ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── SCROLLBAR ─────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--green3); border-radius: 2px; }
+
+  /* ── LAYOUT ────────────────────────────────────────── */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ───────────────────────────────────────── */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .sidebar-header {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .patch {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--green3);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .patch::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--green-dim);
+  }
+  .patch svg { width: 32px; height: 32px; }
+  .unit-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--green);
+    line-height: 1.1;
+  }
+  .unit-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .nav-section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    padding: 14px 20px 4px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 2px solid transparent;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item.active {
+    background: var(--green-dim);
+    border-left-color: var(--green);
+    color: var(--green);
+  }
+  .nav-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-num { color: var(--green3); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 6px;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .status-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  /* ── MAIN ──────────────────────────────────────────── */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ─────────────────────────────────────────── */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--green);
+  }
+  .topbar-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+  .topbar-tag {
+    margin-left: auto;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    padding: 3px 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ── SECTIONS ───────────────────────────────────────── */
+  .section {
+    padding: 40px 40px 60px;
+    border-bottom: 1px solid var(--border);
+    display: none;
+  }
+  .section.active { display: block; }
+
+  /* ── SECTION HEADER ─────────────────────────────────── */
+  .sec-header {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .sec-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--border2);
+    letter-spacing: -2px;
+  }
+  .sec-title-block {}
+  .sec-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--green3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .sec-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  /* ── HERO (section 0) ────────────────────────────────── */
+  .hero {
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'MH-60M';
+    position: absolute;
+    right: -20px; top: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px;
+    color: var(--surface2);
+    letter-spacing: -10px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .hero-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    padding: 4px 12px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: 6px;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    color: var(--text2);
+    letter-spacing: 4px;
+    margin-bottom: 24px;
+  }
+  .hero-desc {
+    max-width: 540px;
+    color: var(--text2);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 32px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+  }
+  .stat-box {
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--green);
+    letter-spacing: 2px;
+  }
+  .stat-lbl {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── SYSTEM GRID ─────────────────────────────────────── */
+  .sys-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .sys-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .sys-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green3);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+  }
+  .sys-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .sys-card:hover::before { transform: scaleX(1); }
+  .sys-icon {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green3);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .sys-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .sys-desc {
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+
+  /* ── TABLES ──────────────────────────────────────────── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: var(--surface);
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--green3);
+    border-bottom: 1px solid var(--border2);
+    font-weight: 400;
+  }
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text2);
+  }
+  .data-table tr:hover td { background: var(--surface); color: var(--text); }
+  .data-table td:first-child { color: var(--text); font-weight: 500; }
+
+  /* ── CHECKLIST ───────────────────────────────────────── */
+  .checklist {
+    list-style: none;
+    margin: 16px 0;
+  }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li:hover { background: var(--surface); padding-left: 6px; }
+  .chk-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--green3);
+    min-width: 28px;
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+  .chk-box {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 3px;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .checklist li.done .chk-box {
+    background: var(--green-dim);
+    border-color: var(--green);
+  }
+  .checklist li.done .chk-box::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 2px;
+    width: 10px; height: 6px;
+    border-left: 2px solid var(--green);
+    border-bottom: 2px solid var(--green);
+    transform: rotate(-45deg);
+    top: 2px;
+  }
+  .checklist li.done .chk-action { text-decoration: line-through; color: var(--text3); }
+  .chk-action {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+  .chk-note {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* ── ALERT BOXES ─────────────────────────────────────── */
+  .alert {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    border-left: 3px solid;
+    font-size: 13px;
+  }
+  .alert-warn { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+  .alert-danger { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+  .alert-info { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
+  .alert-ok { border-color: var(--green); background: var(--green-dim); color: var(--green2); }
+  .alert-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  /* ── WARN MATRIX ─────────────────────────────────────── */
+  .warn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .warn-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    position: relative;
+  }
+  .warn-card.danger { border-left: 3px solid var(--red); }
+  .warn-card.caution { border-left: 3px solid var(--amber); }
+  .warn-card.advisory { border-left: 3px solid var(--cyan); }
+  .warn-light {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .light-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .danger .light-dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .caution .light-dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .advisory .light-dot { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+  .warn-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .danger .warn-name { color: var(--red); }
+  .caution .warn-name { color: var(--amber); }
+  .advisory .warn-name { color: var(--cyan); }
+  .warn-pattern {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .warn-desc { font-size: 12px; color: var(--text2); }
+
+  /* ── PCL VISUAL ──────────────────────────────────────── */
+  .pcl-viz {
+    display: flex;
+    gap: 20px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+  .pcl-lever {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .pcl-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .pcl-pos {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .pcl-pos:hover { border-color: var(--border2); background: var(--bg); }
+  .pcl-pos.selected { border-color: var(--green); background: var(--green-dim); }
+  .pcl-pos.selected .pos-label { color: var(--green); }
+  .pos-pip {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    flex-shrink: 0;
+  }
+  .pcl-pos.selected .pos-pip { border-color: var(--green); background: var(--green); }
+  .pcl-off .pos-pip { border-color: var(--red); }
+  .pcl-idle .pos-pip { border-color: var(--amber); }
+  .pcl-fly .pos-pip { border-color: var(--green); }
+  .pos-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+  .pcl-off .pos-label { color: var(--red); }
+  .pcl-idle .pos-label { color: var(--amber); }
+  .pcl-fly .pos-label { color: var(--green); }
+  .pos-note { font-size: 11px; color: var(--text3); margin-left: auto; }
+  .pcl-status {
+    margin-top: 14px;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    min-height: 48px;
+  }
+
+  /* ── PHYSICS DIALS ───────────────────────────────────── */
+  .physics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 24px 0;
+  }
+  .physics-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+  .phy-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .phy-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .phy-meter {
+    height: 6px;
+    background: var(--border);
+    border-radius: 0;
+    margin: 8px 0 4px;
+    overflow: hidden;
+  }
+  .phy-fill {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.4s ease;
+  }
+  .phy-fill.danger { background: var(--red); }
+  .phy-fill.warn { background: var(--amber); }
+  .phy-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .slider-row label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    min-width: 90px;
+  }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border2);
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    min-width: 36px;
+    text-align: right;
+  }
+  .phy-state {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    border-left: 2px solid var(--green);
+    color: var(--green2);
+    min-height: 36px;
+  }
+
+  /* ── ELEC PANEL ──────────────────────────────────────── */
+  .elec-bus {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .bus-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bus-source {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 140px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .bus-source.on {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .bus-source.off { color: var(--text3); }
+  .bus-arrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--border2);
+    width: 40px;
+    text-align: center;
+  }
+  .bus-arrow.active { color: var(--green3); }
+  .bus-load {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .bat-bar-wrap {
+    margin: 12px 0 4px;
+    background: var(--border);
+    height: 10px;
+  }
+  .bat-bar {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.3s ease, background 0.3s;
+  }
+  .bat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* ── CMWS PANEL ──────────────────────────────────────── */
+  .cmws-panel {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .panel-btn {
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--text2);
+    transition: all 0.15s;
+    min-width: 100px;
+    text-align: center;
+    position: relative;
+  }
+  .panel-btn sub {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text3);
+    font-style: normal;
+  }
+  .panel-btn.active-green {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .panel-btn.active-red {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .panel-btn.active-amber {
+    background: var(--amber-dim);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .panel-btn:hover { border-color: var(--green3); }
+
+  /* ── EMERGENCY QUICK REF ─────────────────────────────── */
+  .emg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .emg-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--red);
+    padding: 14px 16px;
+  }
+  .emg-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .emg-step {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text2);
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .emg-step:last-child { border-bottom: none; }
+  .emg-n {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--red);
+    flex-shrink: 0;
+    padding-top: 2px;
+    min-width: 18px;
+  }
+
+  /* ── MISC ─────────────────────────────────────────────── */
+  .subsec {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin: 28px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .subsec::before {
+    content: '// ';
+    color: var(--green3);
+  }
+  p { color: var(--text2); margin: 8px 0; line-height: 1.7; font-size: 14px; }
+  .mono { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--green2); }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+  .tag.green { border-color: var(--green3); color: var(--green2); }
+  .tag.amber { border-color: var(--amber); color: var(--amber); }
+  .tag.red { border-color: var(--red); color: var(--red); }
+  .tag.cyan { border-color: var(--cyan); color: var(--cyan); }
+
+  .reset-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover { border-color: var(--green3); color: var(--green2); }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .physics-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 16px; }
+    .section, .hero { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="patch">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="16,2 30,28 2,28" fill="none" stroke="#009944" stroke-width="1.5"/>
+        <circle cx="16" cy="14" r="4" fill="#009944" opacity="0.6"/>
+        <line x1="16" y1="2" x2="16" y2="10" stroke="#00ff88" stroke-width="1"/>
+        <text x="9" y="26" fill="#00cc6a" font-size="6" font-family="monospace">NSDQ</text>
+      </svg>
+    </div>
+    <div class="unit-name">160th SOAR</div>
+    <div class="unit-sub">NIGHT STALKERS</div>
+  </div>
+
+  <div class="nav-section-label">MANUAL SECTIONS</div>
+  <div class="nav-item active" onclick="showSection(0)">
+    <span class="nav-num">00</span> Overview
+  </div>
+  <div class="nav-item" onclick="showSection(1)">
+    <span class="nav-num">01</span> Electrical System
+  </div>
+  <div class="nav-item" onclick="showSection(2)">
+    <span class="nav-num">02</span> Fuel System
+  </div>
+  <div class="nav-item" onclick="showSection(3)">
+    <span class="nav-num">03</span> Hydraulics
+  </div>
+  <div class="nav-item" onclick="showSection(4)">
+    <span class="nav-num">04</span> Startup Procedure
+  </div>
+  <div class="nav-item" onclick="showSection(5)">
+    <span class="nav-num">05</span> PCL — Power Control
+  </div>
+  <div class="nav-item" onclick="showSection(6)">
+    <span class="nav-num">06</span> Ground Controls
+  </div>
+  <div class="nav-item" onclick="showSection(7)">
+    <span class="nav-num">07</span> CMWS
+  </div>
+  <div class="nav-item" onclick="showSection(8)">
+    <span class="nav-num">08</span> Flight Physics
+  </div>
+  <div class="nav-item" onclick="showSection(9)">
+    <span class="nav-num">09</span> Warning System
+  </div>
+  <div class="nav-item" onclick="showSection(10)">
+    <span class="nav-num">10</span> Shutdown
+  </div>
+  <div class="nav-item" onclick="showSection(11)">
+    <span class="nav-num">11</span> Emergency
+  </div>
+
+  <div class="sidebar-footer">
+    <div><span class="status-dot"></span><span class="status-text">MOD ACTIVE — RVX LINKED</span></div>
+    <div style="margin-top:6px"><span class="status-text" style="color:var(--text3)">UH60TWEAKSAWENZJ</span></div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <div class="topbar">
+    <div class="topbar-title">MH-60M BLACK HAWK</div>
+    <div class="topbar-meta">CREW MANUAL · AWENZJ MOD</div>
+    <div class="topbar-tag">⬛ NIGHT STALKERS DON'T QUIT</div>
+  </div>
+
+  <!-- ═══════ SECTION 0 — OVERVIEW ═══════ -->
+  <div class="section active" id="s0">
+    <div class="hero">
+      <div class="hero-badge">UNCLASSIFIED // MOD DOCUMENTATION</div>
+      <div class="hero-title">MH-60M BLACK HAWK</div>
+      <div class="hero-sub">160TH SOAR · AWENZJ MOD</div>
+      <div class="hero-desc">
+        This mod transforms the UH-60 into a fully simulated rotary-wing aircraft. Every system must be correctly started, managed, and shut down. Failures have consequences. Study this manual before operating the aircraft.
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box"><div class="stat-val">12</div><div class="stat-lbl">Systems Simulated</div></div>
+        <div class="stat-box"><div class="stat-val">27</div><div class="stat-lbl">Startup Steps</div></div>
+        <div class="stat-box"><div class="stat-val">100%</div><div class="stat-lbl">MP Replicated</div></div>
+        <div class="stat-box"><div class="stat-val">DCS</div><div class="stat-lbl">Realism Level</div></div>
+      </div>
+    </div>
+
+    <div style="padding: 32px 40px;">
+      <div class="subsec">INSTALLED SYSTEMS</div>
+      <div class="sys-grid">
+        <div class="sys-card" onclick="showSection(1)"><div class="sys-icon">SYS-01</div><div class="sys-name">Electrical</div><div class="sys-desc">Battery, APU Gen, 2x Main Gen, GPU ground power, EXT PWR switch</div></div>
+        <div class="sys-card" onclick="showSection(2)"><div class="sys-icon">SYS-02</div><div class="sys-name">Fuel</div><div class="sys-desc">Dual selectors, 4 boost pumps, crossfeed, APU penalty</div></div>
+        <div class="sys-card" onclick="showSection(3)"><div class="sys-icon">SYS-03</div><div class="sys-name">Hydraulics</div><div class="sys-desc">Primary / Utility / Backup — heavy controls on failure</div></div>
+        <div class="sys-card" onclick="showSection(5)"><div class="sys-icon">SYS-04</div><div class="sys-name">PCL (Throttle)</div><div class="sys-desc">2 independent Power Control Levers: OFF / IDLE / FLY</div></div>
+        <div class="sys-card" onclick="showSection(4)"><div class="sys-icon">SYS-05</div><div class="sys-name">Startup Sequence</div><div class="sys-desc">Full 25s spool, fuel prime (15s), APU start (15s)</div></div>
+        <div class="sys-card" onclick="showSection(7)"><div class="sys-icon">SYS-06</div><div class="sys-name">CMWS</div><div class="sys-desc">Dispenser ARM/SAFE, AUTO/BYPASS, Jettison</div></div>
+        <div class="sys-card" onclick="showSection(6)"><div class="sys-icon">SYS-07</div><div class="sys-name">Ground Controls</div><div class="sys-desc">Parking brake + tail wheel lock/unlock</div></div>
+        <div class="sys-card" onclick="showSection(8)"><div class="sys-icon">SYS-08</div><div class="sys-name">Flight Physics</div><div class="sys-desc">VRS simulation, autorotation on engine failure</div></div>
+        <div class="sys-card" onclick="showSection(9)"><div class="sys-icon">SYS-09</div><div class="sys-name">Warning System</div><div class="sys-desc">MASTER CAUTION, FIRE, ENG OUT, LOW ROTOR</div></div>
+        <div class="sys-card"><div class="sys-icon">SYS-10</div><div class="sys-name">Cockpit Shake</div><div class="sys-desc">RPM-proportional vibration — pilot, crew, soldiers on foot</div></div>
+        <div class="sys-card"><div class="sys-icon">SYS-11</div><div class="sys-name">Nav Lights</div><div class="sys-desc">Formation lights, brightness control BRIGHT/DIM/OFF</div></div>
+        <div class="sys-card"><div class="sys-icon">SYS-12</div><div class="sys-name">Fire Suppression</div><div class="sys-desc">Engine fire detection and suppression system</div></div>
+      </div>
+
+      <div class="alert alert-warn"><span class="alert-tag">PREREQUISITE</span><span>This mod requires the <strong>RVX Mod</strong> as a workshop dependency. Ensure it is loaded before operating the aircraft.</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 1 — ELECTRICAL ═══════ -->
+  <div class="section" id="s1">
+    <div class="sec-header"><div class="sec-num">01</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">ELECTRICAL SYSTEM</div></div></div>
+
+    <p>The electrical system powers all avionics and systems. Nothing else functions without power. Manage it carefully — battery life is limited.</p>
+
+    <div class="subsec">POWER SOURCES</div>
+    <table class="data-table">
+      <thead><tr><th>SOURCE</th><th>CONDITION</th><th>BATTERY EFFECT</th></tr></thead>
+      <tbody>
+        <tr><td>Battery</td><td>Master switch ON. Always available.</td><td style="color:var(--red)">−0.083 %/sec → 20 min endurance</td></tr>
+        <tr><td>APU Generator</td><td>APU running + APU GEN switch ON</td><td style="color:var(--text3)">Neutral (no charge/drain)</td></tr>
+        <tr><td>Main GEN 1 / GEN 2</td><td>Engine running + Governor ON + GEN switch ON</td><td style="color:var(--green2)">+0.333 %/sec → full charge in 5 min</td></tr>
+        <tr><td>GPU (Ground Power)</td><td>GPU entity connected + EXT PWR switch ON in cockpit</td><td style="color:var(--green2)">+0.833 %/sec → full charge in 2 min</td></tr>
+        <tr><td>APU Start (peak)</td><td>During APU spool-up only (15s)</td><td style="color:var(--red)">−0.5 %/sec peak → costs ~7.5% per start</td></tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-info"><span class="alert-tag">GPU</span><span>Connect the GPU entity (ground crew), then flip EXT PWR ON in cockpit to accept power. Both steps required.</span></div>
+    <div class="alert alert-warn"><span class="alert-tag">AUTO-DISCONNECT</span><span>When both GEN 1 and GEN 2 come online, EXT PWR is automatically forced OFF and GPU is disconnected.</span></div>
+
+    <div class="subsec">BATTERY MONITOR (INTERACTIVE)</div>
+    <p style="font-size:12px;color:var(--text3)">Simulate your battery state — toggle sources to see effect. Click a source to toggle it.</p>
+
+    <div class="elec-bus" id="elec-bus">
+      <div class="bus-row">
+        <div class="bus-source off" id="e-bat" onclick="toggleElec('bat')">🔋 BATTERY</div>
+        <div class="bus-arrow active">───</div>
+        <div class="bus-load">DC BUS — primary distribution</div>
+      </div>
+      <div class="bus-row">
+        <div class="bus-source off" id="e-apu" onclick="toggleElec('apu')">⚡ APU GEN</div>
+        <div class="bus-arrow" id="arr-apu">───</div>
+        <div class="bus-load" id="ld-apu">Requires APU RUNNING</div>
+      </div>
+      <div class="bus-row">
+        <div class="bus-source off" id="e-gen1" onclick="toggleElec('gen1')">⚙ MAIN GEN 1</div>
+        <div class="bus-arrow" id="arr-gen1">───</div>
+        <div class="bus-load" id="ld-gen1">Requires ENG 1 + GOV 1</div>
+      </div>
+      <div class="bus-row">
+        <div class="bus-source off" id="e-gen2" onclick="toggleElec('gen2')">⚙ MAIN GEN 2</div>
+        <div class="bus-arrow" id="arr-gen2">───</div>
+        <div class="bus-load" id="ld-gen2">Requires ENG 2 + GOV 2</div>
+      </div>
+      <div class="bus-row">
+        <div class="bus-source off" id="e-gpu" onclick="toggleElec('gpu')">🔌 GPU + EXT PWR</div>
+        <div class="bus-arrow" id="arr-gpu">───</div>
+        <div class="bus-load" id="ld-gpu">GPU entity connected + EXT PWR ON</div>
+      </div>
+    </div>
+    <div class="bat-bar-wrap"><div class="bat-bar" id="bat-bar" style="width:85%"></div></div>
+    <div class="bat-label" id="bat-label">BATTERY: 85% — Rate: −0.083%/sec (base drain)</div>
+
+    <div class="subsec">LOAD SHEDDING</div>
+    <p>Activates automatically at critically low battery. Protects essential avionics by cutting non-critical loads. Get main generators online immediately.</p>
+  </div>
+
+  <!-- ═══════ SECTION 2 — FUEL ═══════ -->
+  <div class="section" id="s2">
+    <div class="sec-header"><div class="sec-num">02</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">FUEL SYSTEM</div></div></div>
+
+    <p>Incorrect fuel selector position causes engine flameout. Understand the system before advancing the throttle.</p>
+
+    <div class="subsec">FUEL SELECTORS</div>
+    <table class="data-table">
+      <thead><tr><th>POSITION</th><th>FUEL FLOW</th><th>USE CASE</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--red)">OFF</td><td>Fuel cutoff — engine flames out immediately</td><td>Emergency shutdown only</td></tr>
+        <tr><td style="color:var(--green2)">DIR (Direct)</td><td>Engine fed from its own tank. Normal operation.</td><td>All normal operations</td></tr>
+        <tr><td style="color:var(--cyan)">XFD (Crossfeed)</td><td>Engine fed from opposite side tank</td><td>Fuel balance management</td></tr>
+      </tbody>
+    </table>
+    <div class="alert alert-danger"><span class="alert-tag">CRITICAL</span><span>Fuel selector to OFF triggers Emergency Shutdown — engine stops, PCL cuts, full sequence reset. Do not move to OFF unless emergency.</span></div>
+
+    <div class="subsec">BOOST PUMPS</div>
+    <table class="data-table">
+      <thead><tr><th>PUMP</th><th>TANK</th><th>REQUIRED FOR</th></tr></thead>
+      <tbody>
+        <tr><td>BOOST FWD</td><td>Forward fuel cell</td><td>Normal operations, engine start</td></tr>
+        <tr><td>BOOST AFT</td><td>Aft fuel cell</td><td>Normal operations, engine start</td></tr>
+        <tr><td>BOOST AUX L</td><td>Left auxiliary tank</td><td>When drawing from aux fuel</td></tr>
+        <tr><td>BOOST AUX R</td><td>Right auxiliary tank</td><td>When drawing from aux fuel</td></tr>
+      </tbody>
+    </table>
+    <div class="alert alert-warn"><span class="alert-tag">BOOST PUMPS</span><span>All active boost pumps must be ON before engine start. Failure during high-G or inverted flight risk without boost pressure.</span></div>
+
+    <div class="subsec">APU FUEL PENALTY</div>
+    <p>When APU is running in flight (both PCLs at FLY), fuel consumption increases by <span class="mono">+0.024 L/h</span>. Shut down APU once main generators are online to minimize this penalty.</p>
+    <div class="tag-row">
+      <span class="tag">BASE IDLE: 0.500 L/h</span>
+      <span class="tag amber">APU IN FLIGHT: 0.524 L/h</span>
+      <span class="tag">PENALTY: +0.024 L/h</span>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 3 — HYDRAULICS ═══════ -->
+  <div class="section" id="s3">
+    <div class="sec-header"><div class="sec-num">03</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">HYDRAULIC SYSTEM</div></div></div>
+
+    <p>Three independent hydraulic circuits. Failure directly impacts flight control authority.</p>
+
+    <table class="data-table">
+      <thead><tr><th>CIRCUIT</th><th>POWERS</th><th>FAILURE CONSEQUENCE</th></tr></thead>
+      <tbody>
+        <tr><td>HYD PRIMARY</td><td>SAS 1 &amp; 2, Force Trim</td><td style="color:var(--amber)">SAS and Force Trim inoperative</td></tr>
+        <tr><td>HYD UTILITY</td><td>Rotor Brake release</td><td style="color:var(--amber)">Cannot release rotor brake</td></tr>
+        <tr><td>BACKUP HYD PUMP</td><td>Cyclic, collective, anti-torque pedals</td><td style="color:var(--red)">50% control authority — HEAVY CONTROLS</td></tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-danger"><span class="alert-tag">BACKUP HYD</span><span>BACKUP HYD PUMP must be AUTO/ON before advancing PCL to FLY. All flight control inputs are halved without it. The aircraft becomes dangerously sluggish.</span></div>
+
+    <div class="subsec">CONTROL DEGRADATION SIMULATION</div>
+    <p style="font-size:12px;color:var(--text3)">Click BACKUP HYD to toggle and see the effect on control authority.</p>
+    <div id="hyd-demo" style="margin:16px 0;display:flex;flex-direction:column;gap:8px">
+      <div class="bus-source on" id="hyd-btn" onclick="toggleHyd()" style="display:inline-block;max-width:200px;margin-bottom:12px">BACKUP HYD: AUTO ✓</div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+        <span style="color:var(--text3);min-width:120px;font-family:'Share Tech Mono',monospace;font-size:10px">CYCLIC FWD</span>
+        <div style="flex:1;background:var(--border);height:6px"><div id="ctrl-cyclic" style="height:100%;background:var(--green);width:100%;transition:width 0.4s"></div></div>
+        <span id="lbl-cyclic" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green);min-width:36px">100%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+        <span style="color:var(--text3);min-width:120px;font-family:'Share Tech Mono',monospace;font-size:10px">COLLECTIVE</span>
+        <div style="flex:1;background:var(--border);height:6px"><div id="ctrl-coll" style="height:100%;background:var(--green);width:100%;transition:width 0.4s"></div></div>
+        <span id="lbl-coll" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green);min-width:36px">100%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px">
+        <span style="color:var(--text3);min-width:120px;font-family:'Share Tech Mono',monospace;font-size:10px">ANTI-TORQUE</span>
+        <div style="flex:1;background:var(--border);height:6px"><div id="ctrl-yaw" style="height:100%;background:var(--green);width:100%;transition:width 0.4s"></div></div>
+        <span id="lbl-yaw" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green);min-width:36px">100%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 4 — STARTUP ═══════ -->
+  <div class="section" id="s4">
+    <div class="sec-header"><div class="sec-num">04</div><div class="sec-title-block"><div class="sec-label">PROCEDURES</div><div class="sec-title">STARTUP PROCEDURE</div></div></div>
+
+    <p>Follow strictly — systems depend on each other. Click each item to mark complete.</p>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="subsec" style="margin:0;border:none">PRE-START</div>
+      <button class="reset-btn" onclick="resetChecklist('cl-prestart')">RESET</button>
+    </div>
+    <ul class="checklist" id="cl-prestart">
+      <li onclick="toggleCheck(this)"><span class="chk-num">01</span><div class="chk-box"></div><div><div class="chk-action">BATTERY → ON</div><div class="chk-note">Master switch — always first</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">02</span><div class="chk-box"></div><div><div class="chk-action">APU BOOST PUMP → ON</div><div class="chk-note">Required before APU start</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">03</span><div class="chk-box"></div><div><div class="chk-action">APU START</div><div class="chk-note">15-second spool — wait for audio cue</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">04</span><div class="chk-box"></div><div><div class="chk-action">APU GEN → ONLINE</div><div class="chk-note">Shifts load from battery to APU generator</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">05</span><div class="chk-box"></div><div><div class="chk-action">APU BLEED AIR → ON</div><div class="chk-note">Pneumatic start air for engines</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">06</span><div class="chk-box"></div><div><div class="chk-action">FUEL SEL 1 → DIR</div><div class="chk-note">Engine 1 fuel path opened</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">07</span><div class="chk-box"></div><div><div class="chk-action">FUEL SEL 2 → DIR</div><div class="chk-note">Engine 2 fuel path opened</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">08</span><div class="chk-box"></div><div><div class="chk-action">BOOST FWD → ON</div><div class="chk-note"></div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">09</span><div class="chk-box"></div><div><div class="chk-action">BOOST AFT → ON</div><div class="chk-note"></div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">10</span><div class="chk-box"></div><div><div class="chk-action">FUEL PRIME → START</div><div class="chk-note">15-second prime — wait for completion</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">11</span><div class="chk-box"></div><div><div class="chk-action">HYD PRIMARY → ON</div><div class="chk-note">Enables SAS and Force Trim</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">12</span><div class="chk-box"></div><div><div class="chk-action">HYD UTILITY → ON</div><div class="chk-note">Enables rotor brake release</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">13</span><div class="chk-box"></div><div><div class="chk-action">BACKUP HYD PUMP → AUTO</div><div class="chk-note" style="color:var(--red)">CRITICAL — must be ON before FLY</div></div></li>
+    </ul>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:24px 0 8px">
+      <div class="subsec" style="margin:0;border:none">ENGINE START</div>
+      <button class="reset-btn" onclick="resetChecklist('cl-engstart')">RESET</button>
+    </div>
+    <ul class="checklist" id="cl-engstart">
+      <li onclick="toggleCheck(this)"><span class="chk-num">14</span><div class="chk-box"></div><div><div class="chk-action">ROTOR BRAKE → RELEASE</div><div class="chk-note">Requires HYD UTILITY ON. Rotor begins spinning.</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">15</span><div class="chk-box"></div><div><div class="chk-action">PCL 1 → IDLE</div><div class="chk-note">Engine 1 spools up — 25 seconds</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">16</span><div class="chk-box"></div><div><div class="chk-action">PCL 2 → IDLE</div><div class="chk-note">Engine 2 spools up — 15 seconds</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">17</span><div class="chk-box"></div><div><div class="chk-action">WAIT — BOTH ENGINES RUNNING</div><div class="chk-note">Verify engine state indicators</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">18</span><div class="chk-box"></div><div><div class="chk-action">GOV 1 → ON</div><div class="chk-note">Governor 1 — enables GEN 1</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">19</span><div class="chk-box"></div><div><div class="chk-action">GEN 1 → ONLINE</div><div class="chk-note">Main generator 1 online</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">20</span><div class="chk-box"></div><div><div class="chk-action">GOV 2 → ON</div><div class="chk-note">Governor 2 — enables GEN 2</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">21</span><div class="chk-box"></div><div><div class="chk-action">GEN 2 → ONLINE</div><div class="chk-note">EXT PWR auto-disconnects at this point</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">22</span><div class="chk-box"></div><div><div class="chk-action">APU → SHUTDOWN</div><div class="chk-note">No longer needed — saves fuel</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">23</span><div class="chk-box"></div><div><div class="chk-action">SAS 1 → ON</div><div class="chk-note">Stability Augmentation System 1</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">24</span><div class="chk-box"></div><div><div class="chk-action">SAS 2 → ON</div><div class="chk-note">Stability Augmentation System 2</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">25</span><div class="chk-box"></div><div><div class="chk-action">FORCE TRIM → ON</div><div class="chk-note">Flight control force trim</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">26</span><div class="chk-box"></div><div><div class="chk-action">PCL 1 → FLY</div><div class="chk-note">Engine 1 to full power</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">27</span><div class="chk-box"></div><div><div class="chk-action">PCL 2 → FLY</div><div class="chk-note" style="color:var(--green2)">AIRCRAFT READY FOR FLIGHT</div></div></li>
+    </ul>
+  </div>
+
+  <!-- ═══════ SECTION 5 — PCL ═══════ -->
+  <div class="section" id="s5">
+    <div class="sec-header"><div class="sec-num">05</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">POWER CONTROL LEVERS</div></div></div>
+
+    <p>Two independent PCLs, one per engine. Each cycles through three positions. Both must be at FLY for full performance.</p>
+
+    <div class="pcl-viz">
+      <div class="pcl-lever">
+        <div class="pcl-title" style="color:var(--cyan)">PCL 1 — ENG LEFT</div>
+        <div class="pcl-pos pcl-off selected" id="pcl1-off" onclick="setPCL(1,'off')">
+          <div class="pos-pip"></div><div class="pos-label">OFF</div><div class="pos-note">Fuel cutoff</div>
+        </div>
+        <div class="pcl-pos pcl-idle" id="pcl1-idle" onclick="setPCL(1,'idle')">
+          <div class="pos-pip"></div><div class="pos-label">IDLE</div><div class="pos-note">25s spool</div>
+        </div>
+        <div class="pcl-pos pcl-fly" id="pcl1-fly" onclick="setPCL(1,'fly')">
+          <div class="pos-pip"></div><div class="pos-label">FLY</div><div class="pos-note">Full power</div>
+        </div>
+        <div class="pcl-status" id="pcl1-status">PCL 1 at OFF — Engine stopped</div>
+      </div>
+      <div class="pcl-lever">
+        <div class="pcl-title" style="color:var(--amber)">PCL 2 — ENG RIGHT</div>
+        <div class="pcl-pos pcl-off selected" id="pcl2-off" onclick="setPCL(2,'off')">
+          <div class="pos-pip"></div><div class="pos-label">OFF</div><div class="pos-note">Fuel cutoff</div>
+        </div>
+        <div class="pcl-pos pcl-idle" id="pcl2-idle" onclick="setPCL(2,'idle')">
+          <div class="pos-pip"></div><div class="pos-label">IDLE</div><div class="pos-note">15s spool</div>
+        </div>
+        <div class="pcl-pos pcl-fly" id="pcl2-fly" onclick="setPCL(2,'fly')">
+          <div class="pos-pip"></div><div class="pos-label">FLY</div><div class="pos-note">Full power</div>
+        </div>
+        <div class="pcl-status" id="pcl2-status">PCL 2 at OFF — Engine stopped</div>
+      </div>
+    </div>
+    <div id="pcl-combined" style="padding:12px 16px;background:var(--surface);border:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);margin-top:4px">
+      COMBINED STATE: Both OFF — full spool-down
+    </div>
+
+    <div class="alert alert-warn" style="margin-top:16px"><span class="alert-tag">SINGLE ENGINE</span><span>One PCL OFF + one at FLY = 50% rotor force. Degraded performance — reduced climb rate, heavier handling. Land as soon as practical.</span></div>
+    <div class="alert alert-danger"><span class="alert-tag">BOTH OFF IN FLIGHT</span><span>Both PCLs to OFF triggers Emergency Shutdown. Engage autorotation immediately — see Emergency section.</span></div>
+  </div>
+
+  <!-- ═══════ SECTION 6 — GROUND CONTROLS ═══════ -->
+  <div class="section" id="s6">
+    <div class="sec-header"><div class="sec-num">06</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">GROUND CONTROLS</div></div></div>
+
+    <div class="subsec">PARKING BRAKE</div>
+    <p>Locks main landing gear wheels. Located between pilot/copilot seats.</p>
+    <table class="data-table">
+      <thead><tr><th>STATE</th><th>EFFECT</th><th>USE CASE</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--amber)">SET</td><td>Main wheels locked — no ground movement</td><td>Stationary operations, slopes, ship deck, FARP</td></tr>
+        <tr><td style="color:var(--green2)">RELEASED</td><td>Free to roll</td><td>Before all ground movement</td></tr>
+      </tbody>
+    </table>
+
+    <div class="subsec">TAIL WHEEL LOCK</div>
+    <p>Controls the tail rotor wheel. Default state is LOCKED at spawn.</p>
+    <table class="data-table">
+      <thead><tr><th>STATE</th><th>BEHAVIOR</th><th>USE CASE</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--amber)">LOCKED (default)</td>
+          <td>Tail wheel fixed in centerline. Anti-torque pedals disabled on ground.</td>
+          <td>Takeoff, landing, stationary operations</td>
+        </tr>
+        <tr>
+          <td style="color:var(--green2)">UNLOCKED</td>
+          <td>Tail wheel pivots freely. Pedals steer the tail. Full ground maneuverability.</td>
+          <td>Taxiing, FARP repositioning</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tag-row">
+      <span class="tag green">AUTO-UNLOCK: collective &gt; 12%</span>
+      <span class="tag amber">RE-LOCK MAX: 5m AGL</span>
+      <span class="tag">UNLOCK: always permitted</span>
+    </div>
+    <div class="alert alert-info"><span class="alert-tag">WORKFLOW</span><span>Spawn → tail wheel LOCKED (good for start). Before taxi: UNLOCK. At takeoff: collective past 12% auto-unlocks if still locked. Auto-locks on landing.</span></div>
+  </div>
+
+  <!-- ═══════ SECTION 7 — CMWS ═══════ -->
+  <div class="section" id="s7">
+    <div class="sec-header"><div class="sec-num">07</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">CMWS — COUNTERMEASURES</div></div></div>
+
+    <p>The CMWS panel controls the M130 flare/chaff dispensers. Two switches + emergency jettison.</p>
+
+    <div class="subsec">INTERACTIVE PANEL</div>
+    <p style="font-size:12px;color:var(--text3)">Click to toggle each switch.</p>
+    <div class="cmws-panel">
+      <div class="panel-btn" id="cmws-disp" onclick="toggleCMWS('disp')">
+        SAFE
+        <sub id="cmws-disp-sub">DISP — click to ARM</sub>
+      </div>
+      <div class="panel-btn" id="cmws-mode" onclick="toggleCMWS('mode')" style="opacity:0.4;pointer-events:none">
+        AUTO
+        <sub id="cmws-mode-sub">MODE — ARM disp first</sub>
+      </div>
+      <div class="panel-btn active-red" id="cmws-jett" onclick="triggerJettison()">
+        JETT
+        <sub>JETTISON — ALL FLARES</sub>
+      </div>
+    </div>
+    <div id="cmws-status" style="padding:10px 14px;background:var(--surface);border:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);margin-top:8px">
+      STATUS: SAFE — Dispensers disabled. No flares can release.
+    </div>
+
+    <div class="subsec">SWITCH REFERENCE</div>
+    <table class="data-table">
+      <thead><tr><th>SWITCH</th><th>STATE A</th><th>STATE B</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>DISP</td>
+          <td style="color:var(--text3)">SAFE — all dispensing blocked</td>
+          <td style="color:var(--green2)">ARM — dispensing enabled</td>
+        </tr>
+        <tr>
+          <td>MODE</td>
+          <td style="color:var(--green2)">AUTO — system fires on threat (requires DISP ARM)</td>
+          <td style="color:var(--cyan)">BYPASS — manual dispense only</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="alert alert-danger"><span class="alert-tag">JETTISON</span><span>JETTISON ejects ALL flares in ~3 seconds (100ms intervals). Cannot be cancelled. Use only in extreme emergency.</span></div>
+  </div>
+
+  <!-- ═══════ SECTION 8 — FLIGHT PHYSICS ═══════ -->
+  <div class="section" id="s8">
+    <div class="sec-header"><div class="sec-num">08</div><div class="sec-title-block"><div class="sec-label">FLIGHT DYNAMICS</div><div class="sec-title">ADVANCED FLIGHT PHYSICS</div></div></div>
+
+    <div class="physics-grid">
+      <!-- VRS -->
+      <div class="physics-card">
+        <div class="phy-title">VORTEX RING STATE</div>
+        <div class="phy-sub">VRS SIMULATOR — ADJUST CONDITIONS</div>
+
+        <div class="slider-row">
+          <label>DESCENT (m/s)</label>
+          <input type="range" id="vrs-vsi" min="0" max="12" step="0.5" value="0" oninput="updateVRS()">
+          <span class="slider-val" id="vrs-vsi-v">0.0</span>
+        </div>
+        <div class="slider-row">
+          <label>FWD SPEED (m/s)</label>
+          <input type="range" id="vrs-fwd" min="0" max="40" step="1" value="20" oninput="updateVRS()">
+          <span class="slider-val" id="vrs-fwd-v">20</span>
+        </div>
+        <div class="slider-row">
+          <label>ROTOR LOAD</label>
+          <input type="range" id="vrs-rpm" min="0" max="100" step="5" value="80" oninput="updateVRS()">
+          <span class="slider-val" id="vrs-rpm-v">80%</span>
+        </div>
+
+        <div style="margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px">VRS PROGRESS</div>
+        <div class="phy-meter"><div class="phy-fill" id="vrs-bar" style="width:0%"></div></div>
+        <div class="phy-labels"><span>SAFE</span><span>ENTRY</span><span>FULL VRS</span></div>
+        <div class="phy-state" id="vrs-state">All conditions nominal — no VRS risk</div>
+      </div>
+
+      <!-- AUTOROTATION -->
+      <div class="physics-card">
+        <div class="phy-title">AUTOROTATION</div>
+        <div class="phy-sub">ENGINE FAILURE ROTOR RPM</div>
+
+        <div class="slider-row">
+          <label>DESCENT (m/s)</label>
+          <input type="range" id="ar-vsi" min="0" max="20" step="1" value="8" oninput="updateAutorot()">
+          <span class="slider-val" id="ar-vsi-v">8</span>
+        </div>
+        <div class="slider-row">
+          <label>FWD SPEED (m/s)</label>
+          <input type="range" id="ar-fwd" min="0" max="40" step="1" value="25" oninput="updateAutorot()">
+          <span class="slider-val" id="ar-fwd-v">25</span>
+        </div>
+
+        <div style="margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px">ROTOR RPM (normalized)</div>
+        <div class="phy-meter"><div class="phy-fill" id="ar-bar" style="width:70%"></div></div>
+        <div class="phy-labels"><span>0%</span><span>40% MIN</span><span>85% FULL</span><span>100%</span></div>
+        <div class="phy-state" id="ar-state">Good autorotation — maintain descent and speed</div>
+      </div>
+    </div>
+
+    <div class="subsec">VRS — RECOVERY PROCEDURE</div>
+    <div class="alert alert-danger"><span class="alert-tag">DO NOT</span><span>Do NOT pull collective — this loads the rotor further and worsens VRS. It feels natural but it's wrong.</span></div>
+    <ul class="checklist" style="pointer-events:none">
+      <li><span class="chk-num">1</span><div class="chk-box" style="border-color:var(--green)"></div><div><div class="chk-action">PUSH CYCLIC FORWARD — gain airspeed immediately</div><div class="chk-note">Primary recovery action. Even 2-3 m/s helps.</div></div></li>
+      <li><span class="chk-num">2</span><div class="chk-box" style="border-color:var(--green)"></div><div><div class="chk-action">ACCEPT ALTITUDE LOSS</div><div class="chk-note">Trade height for airspeed. Recovery requires it.</div></div></li>
+      <li><span class="chk-num">3</span><div class="chk-box" style="border-color:var(--green)"></div><div><div class="chk-action">AT >15 m/s FORWARD: RECOVER</div><div class="chk-note">Lift returns. Pull out of dive and resume normal flight.</div></div></li>
+    </ul>
+
+    <div class="subsec">AUTOROTATION — FLARE TECHNIQUE</div>
+    <table class="data-table">
+      <thead><tr><th>ROTOR RPM</th><th>LIFT</th><th>ACTION</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--green2)">&gt;85%</td><td style="color:var(--green2)">Full lift</td><td>Normal autorotation — controlled descent possible</td></tr>
+        <tr><td style="color:var(--amber)">40–85%</td><td style="color:var(--amber)">Partial lift</td><td>Degraded — reduce load, maintain speed</td></tr>
+        <tr><td style="color:var(--red)">&lt;40%</td><td style="color:var(--red)">Zero lift</td><td>Uncontrolled fall — no recovery possible</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════ SECTION 9 — WARNINGS ═══════ -->
+  <div class="section" id="s9">
+    <div class="sec-header"><div class="sec-num">09</div><div class="sec-title-block"><div class="sec-label">AIRCRAFT SYSTEM</div><div class="sec-title">WARNING SYSTEM</div></div></div>
+
+    <p>Click a warning light to see full details and action required.</p>
+
+    <div class="warn-grid">
+      <div class="warn-card danger" onclick="showWarnDetail('master')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">MASTER CAUTION</div></div>
+        <div class="warn-pattern">BLINK → STEADY ON RESET</div>
+        <div class="warn-desc">Any active warning present. Blinks until acknowledged (press), then steady while warning remains active.</div>
+      </div>
+      <div class="warn-card danger" onclick="showWarnDetail('fire')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">FIRE</div></div>
+        <div class="warn-pattern">FAST BLINK — 200ms</div>
+        <div class="warn-desc">Engine fire detected. Does not extinguish automatically. Use fire suppression.</div>
+      </div>
+      <div class="warn-card danger" onclick="showWarnDetail('eng1')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">ENG 1 OUT</div></div>
+        <div class="warn-pattern">SLOW BLINK — 500ms</div>
+        <div class="warn-desc">Engine 1 flameout. Check PCL 1 position and Fuel Sel 1.</div>
+      </div>
+      <div class="warn-card danger" onclick="showWarnDetail('eng2')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">ENG 2 OUT</div></div>
+        <div class="warn-pattern">SLOW BLINK — 500ms</div>
+        <div class="warn-desc">Engine 2 flameout. Check PCL 2 position and Fuel Sel 2.</div>
+      </div>
+      <div class="warn-card danger" onclick="showWarnDetail('rotor')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">LOW ROTOR RPM</div></div>
+        <div class="warn-pattern">FAST BLINK — 200ms</div>
+        <div class="warn-desc">Rotor below 95% with engines running. Reduce load or check PCL position.</div>
+      </div>
+      <div class="warn-card caution" onclick="showWarnDetail('apugen')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">APU GEN IN FLIGHT</div></div>
+        <div class="warn-pattern">STEADY</div>
+        <div class="warn-desc">APU generator online during flight. Shut down APU when main GENs are running.</div>
+      </div>
+      <div class="warn-card caution" onclick="showWarnDetail('rotbrk')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">ROTOR BRAKE ON</div></div>
+        <div class="warn-pattern">STEADY</div>
+        <div class="warn-desc">Rotor brake engaged with engines running. Release before advancing PCL.</div>
+      </div>
+      <div class="warn-card caution" onclick="showWarnDetail('fuellow')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">FUEL LOW</div></div>
+        <div class="warn-pattern">STEADY</div>
+        <div class="warn-desc">Fuel below critical threshold. Land immediately.</div>
+      </div>
+      <div class="warn-card advisory" onclick="showWarnDetail('hyd')">
+        <div class="warn-light"><div class="light-dot"></div><div class="warn-name">DEGRADED FLIGHT CTRL</div></div>
+        <div class="warn-pattern">STEADY</div>
+        <div class="warn-desc">Backup hydraulic pump OFF. All control inputs at 50% authority.</div>
+      </div>
+    </div>
+
+    <div id="warn-detail" style="display:none;margin-top:16px;padding:16px;background:var(--surface);border:1px solid var(--border)">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:8px">ACTION REQUIRED</div>
+      <div id="warn-detail-text" style="font-size:13px;color:var(--text2)"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 10 — SHUTDOWN ═══════ -->
+  <div class="section" id="s10">
+    <div class="sec-header"><div class="sec-num">10</div><div class="sec-title-block"><div class="sec-label">PROCEDURES</div><div class="sec-title">SHUTDOWN PROCEDURE</div></div></div>
+
+    <p>Proper shutdown leaves the aircraft in a known state for the next crew. Click each step to mark complete.</p>
+
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+      <button class="reset-btn" onclick="resetChecklist('cl-shutdown')">RESET ALL</button>
+    </div>
+    <ul class="checklist" id="cl-shutdown">
+      <li onclick="toggleCheck(this)"><span class="chk-num">01</span><div class="chk-box"></div><div><div class="chk-action">LAND — PARKING BRAKE SET</div><div class="chk-note">Before shutting down engines</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">02</span><div class="chk-box"></div><div><div class="chk-action">PCL 1 → IDLE</div><div class="chk-note">Reduce engine 1 before cutoff</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">03</span><div class="chk-box"></div><div><div class="chk-action">PCL 2 → IDLE</div><div class="chk-note">Reduce engine 2 before cutoff</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">04</span><div class="chk-box"></div><div><div class="chk-action">GOV 1 → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">05</span><div class="chk-box"></div><div><div class="chk-action">GOV 2 → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">06</span><div class="chk-box"></div><div><div class="chk-action">SAS 1 / SAS 2 → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">07</span><div class="chk-box"></div><div><div class="chk-action">FORCE TRIM → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">08</span><div class="chk-box"></div><div><div class="chk-action">PCL 1 → OFF</div><div class="chk-note">Engine 1 fuel cutoff</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">09</span><div class="chk-box"></div><div><div class="chk-action">PCL 2 → OFF</div><div class="chk-note">Engine 2 cutoff — full sequence reset triggered</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">10</span><div class="chk-box"></div><div><div class="chk-action">WAIT — ROTOR SPOOL DOWN</div><div class="chk-note">Rotor coasts down. Apply brake when RPM low enough.</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">11</span><div class="chk-box"></div><div><div class="chk-action">ROTOR BRAKE → SET</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">12</span><div class="chk-box"></div><div><div class="chk-action">CMWS DISP → SAFE</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">13</span><div class="chk-box"></div><div><div class="chk-action">ALL BOOST PUMPS → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">14</span><div class="chk-box"></div><div><div class="chk-action">FUEL SEL 1 → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">15</span><div class="chk-box"></div><div><div class="chk-action">FUEL SEL 2 → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">16</span><div class="chk-box"></div><div><div class="chk-action">HYD PRIMARY → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">17</span><div class="chk-box"></div><div><div class="chk-action">HYD UTILITY → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">18</span><div class="chk-box"></div><div><div class="chk-action">BACKUP HYD → OFF</div></div></li>
+      <li onclick="toggleCheck(this)"><span class="chk-num">19</span><div class="chk-box"></div><div><div class="chk-action">BATTERY → OFF</div><div class="chk-note" style="color:var(--green2)">LAST SWITCH — all power removed</div></div></li>
+    </ul>
+  </div>
+
+  <!-- ═══════ SECTION 11 — EMERGENCY ═══════ -->
+  <div class="section" id="s11">
+    <div class="sec-header"><div class="sec-num">11</div><div class="sec-title-block"><div class="sec-label">PROCEDURES</div><div class="sec-title">EMERGENCY PROCEDURES</div></div></div>
+
+    <div class="alert alert-danger"><span class="alert-tag">MEMORY ITEMS</span><span>These procedures must be executed from memory. There is no time to consult a checklist.</span></div>
+
+    <div class="emg-grid">
+      <div class="emg-card">
+        <div class="emg-title">ENGINE FAILURE</div>
+        <div class="emg-step"><span class="emg-n">1</span>Identify failed engine — ENG OUT light</div>
+        <div class="emg-step"><span class="emg-n">2</span>Failed engine PCL → OFF</div>
+        <div class="emg-step"><span class="emg-n">3</span>Good engine PCL → FLY (if at IDLE)</div>
+        <div class="emg-step"><span class="emg-n">4</span>Monitor RPM — 50% rotor force</div>
+        <div class="emg-step"><span class="emg-n">5</span>Reduce load, return to base</div>
+      </div>
+      <div class="emg-card">
+        <div class="emg-title">DUAL ENG FAILURE</div>
+        <div class="emg-step"><span class="emg-n">1</span>Collective DOWN immediately</div>
+        <div class="emg-step"><span class="emg-n">2</span>Establish 60–80 kt autorotation</div>
+        <div class="emg-step"><span class="emg-n">3</span>Select landing site ahead</div>
+        <div class="emg-step"><span class="emg-n">4</span>Flare at 30–50m AGL</div>
+        <div class="emg-step"><span class="emg-n">5</span>Pull collective to arrest descent</div>
+      </div>
+      <div class="emg-card">
+        <div class="emg-title">VRS RECOVERY</div>
+        <div class="emg-step"><span class="emg-n">1</span><span style="color:var(--red)">DO NOT pull collective</span></div>
+        <div class="emg-step"><span class="emg-n">2</span>Cyclic FORWARD — gain airspeed</div>
+        <div class="emg-step"><span class="emg-n">3</span>Accept altitude loss</div>
+        <div class="emg-step"><span class="emg-n">4</span>At &gt;15 m/s — lift recovers</div>
+        <div class="emg-step"><span class="emg-n">5</span>Pull out and resume flight</div>
+      </div>
+      <div class="emg-card">
+        <div class="emg-title">ENGINE FIRE</div>
+        <div class="emg-step"><span class="emg-n">1</span>Identify burning engine</div>
+        <div class="emg-step"><span class="emg-n">2</span>PCL affected engine → OFF</div>
+        <div class="emg-step"><span class="emg-n">3</span>Fire suppression → activate</div>
+        <div class="emg-step"><span class="emg-n">4</span>Land immediately if fire persists</div>
+        <div class="emg-step"><span class="emg-n">5</span>Evacuate aircraft after landing</div>
+      </div>
+      <div class="emg-card">
+        <div class="emg-title">HEAVY CONTROLS</div>
+        <div class="emg-step"><span class="emg-n">1</span>Backup Hyd → AUTO/ON</div>
+        <div class="emg-step"><span class="emg-n">2</span>If no recovery: reduce speed</div>
+        <div class="emg-step"><span class="emg-n">3</span>Avoid aggressive maneuvers</div>
+        <div class="emg-step"><span class="emg-n">4</span>Land at nearest suitable site</div>
+      </div>
+      <div class="emg-card">
+        <div class="emg-title">LOW BATTERY</div>
+        <div class="emg-step"><span class="emg-n">1</span>Check GEN 1 / GEN 2 status</div>
+        <div class="emg-step"><span class="emg-n">2</span>Governors ON if engines running</div>
+        <div class="emg-step"><span class="emg-n">3</span>Load shedding may activate</div>
+        <div class="emg-step"><span class="emg-n">4</span>Land before total battery loss</div>
+      </div>
+    </div>
+
+    <div class="subsec">PRE-TAKEOFF QUICK CHECK</div>
+    <div class="tag-row">
+      <span class="tag green">Parking Brake: SET</span>
+      <span class="tag amber">Tail Wheel: LOCKED</span>
+      <span class="tag green">Boost Pumps: ALL ON</span>
+      <span class="tag green">Fuel Sels: DIR</span>
+      <span class="tag red">Backup Hyd: AUTO</span>
+      <span class="tag green">SAS 1/2: ON</span>
+      <span class="tag green">CMWS: ARM / AUTO</span>
+      <span class="tag green">PCL 1/2: FLY</span>
+      <span class="tag green">Warnings: CLEAR</span>
+    </div>
+
+    <div style="margin-top:32px;padding:16px;background:var(--surface);border:1px solid var(--border);text-align:center">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--green)">NIGHT STALKERS DON'T QUIT</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;margin-top:6px">160TH SOAR (A) · FORT CAMPBELL · AWENZJ MOD</div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+</div><!-- end .shell -->
+
+<script>
+function showSection(n) {
+  document.querySelectorAll('.section').forEach((s,i) => s.classList.toggle('active', i === n));
+  document.querySelectorAll('.nav-item').forEach((el,i) => el.classList.toggle('active', i === n));
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+}
+function resetChecklist(id) {
+  document.querySelectorAll('#' + id + ' li').forEach(li => li.classList.remove('done'));
+}
+
+/* ── ELECTRICAL ── */
+var elecState = {bat:false, apu:false, gen1:false, gen2:false, gpu:false};
+var batLevel = 85;
+function toggleElec(src) {
+  elecState[src] = !elecState[src];
+  var el = document.getElementById('e-' + src);
+  el.classList.toggle('on', elecState[src]);
+  el.classList.toggle('off', !elecState[src]);
+  updateElec();
+}
+function updateElec() {
+  var bothGen = elecState.gen1 && elecState.gen2;
+  ['apu','gen1','gen2','gpu'].forEach(function(s) {
+    var arr = document.getElementById('arr-' + s);
+    var ld = document.getElementById('ld-' + s);
+    if (!arr) return;
+    if (elecState[s]) { arr.classList.add('active'); arr.style.color = 'var(--green3)'; }
+    else { arr.classList.remove('active'); arr.style.color = ''; }
+  });
+  if (elecState.gpu && bothGen) {
+    elecState.gpu = false;
+    document.getElementById('e-gpu').classList.remove('on'); document.getElementById('e-gpu').classList.add('off');
+    document.getElementById('ld-gpu').textContent = 'Auto-disconnected — GEN 1+2 online';
+  }
+  var rate = 0;
+  if (elecState.bat) rate -= 0.083;
+  if (elecState.gen1 || elecState.gen2) rate += 0.333;
+  if (elecState.gpu && !bothGen) rate += 0.833;
+  if (!elecState.bat && !elecState.gen1 && !elecState.gen2 && !elecState.gpu) rate = 0;
+  var bar = document.getElementById('bat-bar');
+  var lbl = document.getElementById('bat-label');
+  var col = batLevel > 50 ? 'var(--green)' : batLevel > 20 ? 'var(--amber)' : 'var(--red)';
+  bar.style.background = col;
+  lbl.textContent = 'BATTERY: ' + Math.round(batLevel) + '% — Rate: ' + (rate >= 0 ? '+' : '') + rate.toFixed(3) + '%/sec';
+  if (document.getElementById('ld-gpu')) document.getElementById('ld-gpu').textContent = elecState.gpu ? 'GPU power accepted — charging fast' : 'GPU entity connected + EXT PWR ON';
+}
+
+/* ── HYDRAULICS ── */
+var hydOn = true;
+function toggleHyd() {
+  hydOn = !hydOn;
+  var btn = document.getElementById('hyd-btn');
+  btn.textContent = hydOn ? 'BACKUP HYD: AUTO ✓' : 'BACKUP HYD: OFF ✗';
+  btn.classList.toggle('on', hydOn);
+  btn.classList.toggle('off', !hydOn);
+  var pct = hydOn ? 100 : 50;
+  var col = hydOn ? 'var(--green)' : 'var(--red)';
+  ['ctrl-cyclic','ctrl-coll','ctrl-yaw'].forEach(function(id) {
+    document.getElementById(id).style.width = pct + '%';
+    document.getElementById(id).style.background = col;
+  });
+  ['lbl-cyclic','lbl-coll','lbl-yaw'].forEach(function(id) {
+    document.getElementById(id).style.color = col;
+    document.getElementById(id).textContent = pct + '%';
+  });
+}
+
+/* ── PCL ── */
+var pclState = {1:'off', 2:'off'};
+var pclDesc = {
+  off: 'at OFF — Engine stopped / fuel cutoff',
+  idle: 'at IDLE — Engine spooling, zero lift',
+  fly: 'at FLY — Full power'
+};
+function setPCL(n, pos) {
+  pclState[n] = pos;
+  ['off','idle','fly'].forEach(function(p) {
+    var el = document.getElementById('pcl'+n+'-'+p);
+    el.classList.toggle('selected', p === pos);
+  });
+  document.getElementById('pcl'+n+'-status').textContent = 'PCL ' + n + ' ' + pclDesc[pos];
+  updatePCLCombined();
+}
+function updatePCLCombined() {
+  var c = document.getElementById('pcl-combined');
+  var p1 = pclState[1], p2 = pclState[2];
+  var msg = '';
+  if (p1 === 'fly' && p2 === 'fly') msg = 'COMBINED: BOTH FLY — Full rotor force 100% — aircraft ready';
+  else if (p1 === 'idle' && p2 === 'idle') msg = 'COMBINED: BOTH IDLE — Engines spooling. Rotor lift 0%. Normal startup.';
+  else if (p1 === 'off' && p2 === 'off') msg = 'COMBINED: BOTH OFF — Full spool-down. Emergency shutdown if in flight.';
+  else if ((p1 === 'fly' && p2 === 'off') || (p1 === 'off' && p2 === 'fly')) msg = 'COMBINED: ONE ENGINE LOST — Rotor force 50%. Degraded. Land soon.';
+  else if ((p1 === 'fly' && p2 === 'idle') || (p1 === 'idle' && p2 === 'fly')) msg = 'COMBINED: ONE ENGINE TRANSITIONING — Rotor force 50% until both FLY.';
+  else msg = 'COMBINED: Mixed — monitor engine states';
+  c.textContent = msg;
+}
+
+/* ── CMWS ── */
+var cmwsDisp = false, cmwsAuto = true;
+function toggleCMWS(sw) {
+  if (sw === 'disp') {
+    cmwsDisp = !cmwsDisp;
+    var el = document.getElementById('cmws-disp');
+    var sub = document.getElementById('cmws-disp-sub');
+    var modeBtn = document.getElementById('cmws-mode');
+    if (cmwsDisp) {
+      el.textContent = 'ARM'; el.appendChild(sub); sub.textContent = 'DISP — click to SAFE';
+      el.classList.add('active-green');
+      modeBtn.style.opacity = '1'; modeBtn.style.pointerEvents = 'auto';
+    } else {
+      el.textContent = 'SAFE'; el.appendChild(sub); sub.textContent = 'DISP — click to ARM';
+      el.classList.remove('active-green');
+      modeBtn.style.opacity = '0.4'; modeBtn.style.pointerEvents = 'none';
+    }
+  } else if (sw === 'mode' && cmwsDisp) {
+    cmwsAuto = !cmwsAuto;
+    var el2 = document.getElementById('cmws-mode');
+    var sub2 = document.getElementById('cmws-mode-sub');
+    if (cmwsAuto) {
+      el2.textContent = 'AUTO'; el2.appendChild(sub2); sub2.textContent = 'MODE — click for BYPASS';
+      el2.classList.remove('active-amber'); el2.classList.add('active-green');
+    } else {
+      el2.textContent = 'BYPASS'; el2.appendChild(sub2); sub2.textContent = 'MODE — click for AUTO';
+      el2.classList.remove('active-green'); el2.classList.add('active-amber');
+    }
+  }
+  updateCMWSStatus();
+}
+function updateCMWSStatus() {
+  var s = document.getElementById('cmws-status');
+  if (!cmwsDisp) s.textContent = 'STATUS: SAFE — Dispensers disabled. No flares can release.';
+  else if (cmwsAuto) s.textContent = 'STATUS: ARM / AUTO — System fires automatically on missile threat detection.';
+  else s.textContent = 'STATUS: ARM / BYPASS — Dispensers armed. Manual fire only.';
+}
+function triggerJettison() {
+  var s = document.getElementById('cmws-status');
+  var btn = document.getElementById('cmws-jett');
+  btn.style.animation = 'pulse 0.3s 3';
+  s.style.color = 'var(--red)';
+  s.textContent = '⚠ JETTISON INITIATED — Ejecting all flares (100ms intervals, ~3 sec)';
+  setTimeout(function() { s.textContent = 'JETTISON COMPLETE — All flares expended.'; s.style.color = ''; }, 3100);
+}
+
+/* ── VRS ── */
+function updateVRS() {
+  var vsi = parseFloat(document.getElementById('vrs-vsi').value);
+  var fwd = parseFloat(document.getElementById('vrs-fwd').value);
+  var rpm = parseFloat(document.getElementById('vrs-rpm').value);
+  document.getElementById('vrs-vsi-v').textContent = vsi.toFixed(1);
+  document.getElementById('vrs-fwd-v').textContent = Math.round(fwd);
+  document.getElementById('vrs-rpm-v').textContent = Math.round(rpm) + '%';
+  var descending = vsi > 4.0;
+  var lowFwd = fwd < 15;
+  var loaded = rpm > 70;
+  var progress = 0;
+  if (descending && lowFwd && loaded) progress = Math.min(1, ((vsi - 4) / 8) * 0.5 + (1 - fwd / 15) * 0.3 + (rpm / 100) * 0.2);
+  var bar = document.getElementById('vrs-bar');
+  var state = document.getElementById('vrs-state');
+  bar.style.width = Math.round(progress * 100) + '%';
+  if (progress > 0.6) {
+    bar.className = 'phy-fill danger';
+    state.textContent = '⚠ FULL VRS — Severe lift loss. Dive forward NOW.';
+    state.style.color = 'var(--red)'; state.style.borderColor = 'var(--red)';
+  } else if (progress > 0.1) {
+    bar.className = 'phy-fill warn';
+    state.textContent = '⚡ VRS ENTRY — Warning. Gain forward speed immediately.';
+    state.style.color = 'var(--amber)'; state.style.borderColor = 'var(--amber)';
+  } else {
+    bar.className = 'phy-fill';
+    state.textContent = 'NOMINAL — No VRS risk at current parameters.';
+    state.style.color = ''; state.style.borderColor = 'var(--green)';
+  }
+}
+
+/* ── AUTOROTATION ── */
+function updateAutorot() {
+  var vsi = parseFloat(document.getElementById('ar-vsi').value);
+  var fwd = parseFloat(document.getElementById('ar-fwd').value);
+  document.getElementById('ar-vsi-v').textContent = Math.round(vsi);
+  document.getElementById('ar-fwd-v').textContent = Math.round(fwd);
+  var airflow = Math.min(1, vsi / 15);
+  var fwdBonus = Math.min(0.3, fwd / 20 * 0.3);
+  var rpm = Math.min(1, airflow + fwdBonus);
+  var bar = document.getElementById('ar-bar');
+  var state = document.getElementById('ar-state');
+  bar.style.width = Math.round(rpm * 100) + '%';
+  if (rpm >= 0.85) {
+    bar.className = 'phy-fill';
+    state.textContent = 'GOOD — Full lift available. Maintain descent and airspeed.';
+    state.style.color = ''; state.style.borderColor = 'var(--green)';
+  } else if (rpm >= 0.40) {
+    bar.className = 'phy-fill warn';
+    state.textContent = 'DEGRADED — Partial lift. Increase descent rate or forward speed.';
+    state.style.color = 'var(--amber)'; state.style.borderColor = 'var(--amber)';
+  } else {
+    bar.className = 'phy-fill danger';
+    state.textContent = '⚠ CRITICAL — Rotor RPM too low. Uncontrolled descent.';
+    state.style.color = 'var(--red)'; state.style.borderColor = 'var(--red)';
+  }
+}
+
+/* ── WARNINGS ── */
+var warnActions = {
+  master: '<strong>MASTER CAUTION</strong> — Press to acknowledge. Identify active warnings. Address root cause. Light becomes steady when acknowledged but warning persists.',
+  fire: '<strong>ENGINE FIRE</strong> — Identify burning engine. PCL affected engine → OFF. Activate fire suppression. Land immediately if fire persists. Evacuate after landing.',
+  eng1: '<strong>ENG 1 OUT</strong> — Check PCL 1 (should be at IDLE or FLY). Check Fuel Sel 1 (should be DIR). If flame-out confirmed: attempt relight or accept single-engine ops. Rotor force at 50%.',
+  eng2: '<strong>ENG 2 OUT</strong> — Check PCL 2 (should be at IDLE or FLY). Check Fuel Sel 2 (should be DIR). If flame-out confirmed: attempt relight or accept single-engine ops. Rotor force at 50%.',
+  rotor: '<strong>LOW ROTOR RPM</strong> — Reduce collective load. Check PCL positions (should be FLY). Check engine states. If autorotating: maintain descent speed for airflow-driven RPM recovery.',
+  apugen: '<strong>APU GEN IN FLIGHT</strong> — Advisory only. APU generator should not be running in flight. Shut down APU if both main generators are online. Extra fuel burn (+0.024 L/h).',
+  rotbrk: '<strong>ROTOR BRAKE ON</strong> — Release rotor brake before advancing PCL. Check HYD UTILITY ON (required for brake release). Do not advance PCL to FLY with rotor brake engaged.',
+  fuellow: '<strong>FUEL LOW</strong> — Land immediately at nearest suitable area. Do not attempt extended operations. Check fuel selector positions and crossfeed status.',
+  hyd: '<strong>DEGRADED FLIGHT CONTROLS</strong> — All control inputs at 50% authority. Check Backup Hyd Pump → AUTO. Avoid aggressive maneuvers. Land as soon as practical.'
+};
+function showWarnDetail(id) {
+  var d = document.getElementById('warn-detail');
+  var t = document.getElementById('warn-detail-text');
+  d.style.display = 'block';
+  t.innerHTML = warnActions[id] || 'No data.';
+}
+
+updateVRS();
+updateAutorot();
+</script>
+</body>
+</html>
